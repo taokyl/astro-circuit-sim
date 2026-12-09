@@ -1,0 +1,51 @@
+{
+  "name": "astro-circuit-sim",
+  "version": "1.0.0",
+  "description": "Zero-dependency interactive HTML/SVG gate-level circuit simulator components for Astro and MDX, with Lite (fixed) and Full (movable gates + mobile inspector) variants.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./full": "./src/Circuit.astro",
+    "./lite": "./src/CircuitLite.astro",
+    "./Circuit.astro": "./src/Circuit.astro",
+    "./CircuitLite.astro": "./src/CircuitLite.astro",
+    "./types": "./src/types.ts",
+    "./builder": "./src/builder.ts",
+    "./simulator": "./src/simulator.ts",
+    "./presets/alu": "./src/presets/alu.ts",
+    "./styles/circuit.css": "./src/styles/circuit.css"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "keywords": [
+    "astro",
+    "astro-component",
+    "circuit",
+    "circuit-simulator",
+    "logic",
+    "digital-logic",
+    "logic-gates",
+    "alu",
+    "svg",
+    "mdx",
+    "interactive",
+    "zero-dependency"
+  ],
+  "author": "taokyle",
+  "license": "MIT",
+  "peerDependencies": {
+    "astro": "^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "astro": "^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

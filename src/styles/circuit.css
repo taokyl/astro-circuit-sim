@@ -1,0 +1,446 @@
+.csim {
+	--_paper: var(--circuit-paper, var(--paper, #0e1320));
+	--_panel: var(--circuit-panel, var(--panel, #151c2e));
+	--_ink: var(--circuit-ink, var(--ink, #e8ecf3));
+	--_mute: var(--circuit-mute, var(--mute, #9aa5ba));
+	--_wire: var(--circuit-wire, var(--wire, #2dd4bf));
+	--_ctrl: var(--circuit-ctrl, #b3541e);
+	--_rule: var(--circuit-rule, var(--rule, rgba(232, 236, 243, 0.16)));
+	--_font: var(--circuit-font, var(--font, system-ui, -apple-system, sans-serif));
+	--_mono: var(--circuit-mono, var(--mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace));
+
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+	margin: 0;
+	min-width: 0;
+	color: var(--_ink);
+	font-family: var(--_font);
+}
+
+.csim-controls {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+.csim-modes {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.25rem;
+	padding: 0.2rem;
+	background: var(--_panel);
+	border: 1px solid var(--_rule);
+	border-radius: 6px;
+}
+
+.csim .modebtn {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35rem;
+	min-height: 2.25rem;
+	padding: 0.25rem 0.5rem;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	background: transparent;
+	color: var(--_mute);
+	font: 700 0.8rem var(--_font);
+	cursor: pointer;
+	user-select: none;
+	transition: background 120ms ease, color 120ms ease;
+}
+
+.csim .modebtn:hover {
+	color: var(--_ink);
+	background: color-mix(in srgb, var(--_paper) 60%, transparent);
+}
+
+.csim .modebtn[aria-selected="true"] {
+	background: var(--_wire);
+	color: var(--_paper);
+	border-color: var(--_wire);
+}
+
+.csim .modebtn:focus-visible {
+	outline: 2px solid var(--_wire);
+	outline-offset: 2px;
+}
+
+.csim .mode-ico {
+	font-size: 0.9rem;
+	line-height: 1;
+}
+
+.csim-toolbar {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	flex-wrap: wrap;
+}
+
+.csim-zoom-group {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+}
+
+.csim .viewbtn,
+.csim .csim-sector-select {
+	appearance: none;
+	min-width: 2.15rem;
+	height: 2.15rem;
+	padding: 0 0.55rem;
+	border: 1px solid var(--_rule);
+	border-radius: 5px;
+	background: var(--_paper);
+	color: var(--_ink);
+	font: 700 0.8rem var(--_mono);
+	cursor: pointer;
+	user-select: none;
+}
+
+.csim .csim-sector-select {
+	font-family: var(--_font);
+	padding-right: 1.4rem;
+	background-image: linear-gradient(45deg, transparent 50%, var(--_mute) 50%), linear-gradient(135deg, var(--_mute) 50%, transparent 50%);
+	background-position: calc(100% - 12px) 50%, calc(100% - 7px) 50%;
+	background-size: 5px 5px;
+	background-repeat: no-repeat;
+}
+
+.csim .viewbtn:hover,
+.csim .csim-sector-select:hover {
+	background-color: color-mix(in srgb, var(--_panel) 45%, var(--_paper));
+}
+
+.csim .viewbtn[aria-pressed="true"] {
+	background: color-mix(in srgb, var(--_wire) 18%, var(--_paper));
+	border-color: var(--_wire);
+	color: var(--_wire);
+}
+
+.csim .viewbtn:focus-visible,
+.csim .csim-sector-select:focus-visible {
+	outline: 2px solid var(--_wire);
+	outline-offset: 2px;
+}
+
+.csim-zoom-readout {
+	min-width: 4.1rem;
+}
+
+.csim-anim-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	font: 700 0.78rem var(--_font);
+	color: var(--_mute);
+	cursor: pointer;
+	user-select: none;
+	padding: 0.15rem 0.25rem;
+}
+
+.csim-quick-bits {
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+	flex-wrap: wrap;
+	padding: 0.3rem 0.5rem;
+	background: var(--_panel);
+	border: 1px solid var(--_rule);
+	border-radius: 5px;
+}
+
+.csim-bus-group {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+}
+
+.csim-bus-lbl {
+	font: 800 0.78rem var(--_mono);
+	color: var(--_ink);
+}
+
+.csim-bit-pills {
+	display: inline-flex;
+	gap: 0.2rem;
+}
+
+.csim .bitpill {
+	appearance: none;
+	min-width: 1.7rem;
+	height: 1.7rem;
+	padding: 0;
+	border: 1px solid var(--_rule);
+	border-radius: 4px;
+	background: var(--_paper);
+	color: var(--_ink);
+	font: 800 0.8rem var(--_mono);
+	cursor: pointer;
+	user-select: none;
+}
+
+.csim .bitpill.on {
+	background: var(--_wire);
+	border-color: var(--_wire);
+	color: var(--_paper);
+}
+
+.csim-bus-dec {
+	font: 700 0.76rem var(--_mono);
+	color: var(--_mute);
+	min-width: 2rem;
+}
+
+.csim-viewport {
+	position: relative;
+	width: 100%;
+	aspect-ratio: var(--csim-aspect, 3220 / 3120);
+	max-height: min(76vh, 720px);
+	overflow: hidden;
+	border: 1px solid color-mix(in srgb, var(--_rule) 78%, transparent);
+	border-radius: 5px;
+	background:
+		linear-gradient(color-mix(in srgb, var(--_ink) 6%, transparent) 1px, transparent 1px),
+		linear-gradient(90deg, color-mix(in srgb, var(--_ink) 6%, transparent) 1px, transparent 1px),
+		var(--_paper);
+	background-size: 20px 20px;
+	touch-action: none;
+}
+
+.csim-viewport svg.csim-board-svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	cursor: grab;
+	user-select: none;
+}
+
+.csim-viewport[data-mode="inspect"] svg.csim-board-svg { cursor: crosshair; }
+.csim-viewport[data-mode="move"] svg.csim-board-svg { cursor: default; }
+.csim-viewport svg.csim-board-svg.csim-panning { cursor: grabbing; }
+.csim-viewport svg.csim-board-svg * { user-select: none; }
+
+.alu-sector-rect {
+	fill: color-mix(in srgb, var(--_panel) 16%, var(--_paper));
+	stroke: var(--_rule);
+	stroke-width: 2;
+}
+.alu-sector-tab { fill: var(--_paper); }
+.alu-sector-title {
+	font: 800 19px var(--_font);
+	letter-spacing: 0.08em;
+	fill: var(--_ink);
+	paint-order: stroke fill;
+	stroke: var(--_paper);
+	stroke-width: 5px;
+}
+.alu-sector-sub { font: 500 12px var(--_font); fill: var(--_mute); }
+.alu-in-caption, .alu-small-note { font: 500 12px var(--_font); fill: var(--_mute); }
+.alu-in-name { font: 800 13px var(--_mono); fill: var(--_ink); }
+.alu-rail-tag { font: 800 10px var(--_mono); fill: var(--_mute); paint-order: stroke fill; stroke: var(--_paper); stroke-width: 3px; }
+.alu-dec-name { font: 800 11px var(--_mono); fill: var(--_mute); }
+.alu-result-head { font: 800 15px var(--_font); letter-spacing: 0.12em; fill: var(--_ink); }
+.alu-gate-label { font: 700 8px var(--_mono); fill: var(--_mute); pointer-events: none; }
+
+.alu-wire-hit {
+	fill: none;
+	stroke: transparent;
+	stroke-width: 18;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	pointer-events: stroke;
+	cursor: pointer;
+}
+.alu-wire {
+	fill: none;
+	stroke: color-mix(in srgb, var(--_ink) 42%, var(--_paper));
+	stroke-width: 2.2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.csim[data-variant="full"] .alu-wire {
+	pointer-events: none;
+}
+.alu-wire.ctrl { stroke: color-mix(in srgb, var(--_ctrl) 46%, var(--_paper)); }
+.alu-wire.const { stroke: color-mix(in srgb, var(--_mute) 55%, var(--_paper)); }
+.alu-wire.on { stroke: var(--_wire); stroke-width: 3; }
+.alu-wire.ctrl.on { stroke: var(--_ctrl); }
+.alu-dot, .alu-port {
+	fill: var(--_paper);
+	stroke: color-mix(in srgb, var(--_ink) 70%, var(--_paper));
+	stroke-width: 1.4;
+}
+.alu-dot.on, .alu-port.on { fill: var(--_wire); stroke: var(--_wire); }
+
+.alu-gate-hit {
+	fill: transparent;
+	stroke: transparent;
+	stroke-width: 1.5;
+}
+.csim-viewport[data-mode="move"] .alu-gate { cursor: grab; }
+.csim-viewport[data-mode="move"] .alu-gate:hover .alu-gate-hit {
+	stroke: var(--_wire);
+	stroke-dasharray: 4 3;
+}
+.alu-gate.csim-dragging { cursor: grabbing !important; }
+.alu-gate.csim-dragging .alu-gate-hit {
+	stroke: var(--_wire);
+	fill: color-mix(in srgb, var(--_wire) 10%, transparent);
+}
+.alu-gate path.gate-body, .alu-gate circle.bub { fill: var(--_paper); stroke: var(--_ink); stroke-width: 2.1; stroke-linejoin: round; }
+.alu-gate .extra { fill: none; stroke: var(--_ink); stroke-width: 2; }
+.alu-gate.live path.gate-body, .alu-gate.live .extra, .alu-gate.live circle.bub { stroke: var(--_wire); }
+.alu-gate.live path.gate-body { fill: color-mix(in srgb, var(--_wire) 14%, var(--_paper)); }
+
+.alu-hit { fill: transparent; stroke: transparent; cursor: pointer; }
+.alu-bit:hover .alu-hit { stroke: var(--_rule); }
+.alu-bit:focus-visible { outline: none; }
+.alu-bit:focus-visible .alu-hit { stroke: var(--_wire); stroke-width: 2; }
+.alu-cell { fill: var(--_paper); stroke: var(--_ink); stroke-width: 2; }
+.alu-bit.on .alu-cell { fill: var(--_wire); stroke: var(--_wire); }
+.alu-cell-val { font: 800 15px var(--_mono); fill: var(--_ink); pointer-events: none; }
+.alu-bit.on .alu-cell-val { fill: var(--_paper); }
+
+.alu-lamp { fill: var(--_paper); stroke: var(--_ink); stroke-width: 2.2; cursor: pointer; }
+.alu-lamp.on { fill: var(--_wire); stroke: var(--_wire); }
+.alu-lamp-label { font: 800 11px var(--_mono); fill: var(--_mute); pointer-events: none; }
+.alu-out-text { font: 900 34px var(--_mono); fill: var(--_wire); }
+.alu-out-sub { font: 800 13px var(--_mono); fill: var(--_mute); }
+
+.csim-viewport svg.csim-dim .alu-wire,
+.csim-viewport svg.csim-dim .alu-dot,
+.csim-viewport svg.csim-dim .alu-port,
+.csim-viewport svg.csim-dim .alu-gate,
+.csim-viewport svg.csim-dim .alu-lamp { opacity: 0.16; }
+.csim-viewport svg.csim-dim .hl { opacity: 1 !important; }
+
+.csim-viewport svg.csim-active-only .alu-wire:not(.on),
+.csim-viewport svg.csim-active-only .alu-dot:not(.on),
+.csim-viewport svg.csim-active-only .alu-port:not(.on),
+.csim-viewport svg.csim-active-only .alu-gate:not(.live),
+.csim-viewport svg.csim-active-only .alu-lamp:not(.on) {
+	opacity: 0.18;
+}
+
+.csim-tip {
+	position: absolute;
+	z-index: 3;
+	max-width: 260px;
+	padding: 0.35rem 0.55rem;
+	background: var(--_ink);
+	color: var(--_paper);
+	font: 600 0.72rem var(--_mono);
+	border-radius: 4px;
+	pointer-events: none;
+	white-space: pre-line;
+}
+
+.csim-minimap {
+	position: absolute;
+	right: 0.5rem;
+	bottom: 0.5rem;
+	z-index: 2;
+	width: 108px;
+	aspect-ratio: var(--csim-aspect, 3220 / 3120);
+	background: color-mix(in srgb, var(--_paper) 88%, transparent);
+	border: 1px solid var(--_rule);
+	border-radius: 4px;
+	backdrop-filter: blur(4px);
+	overflow: hidden;
+	cursor: crosshair;
+	touch-action: none;
+}
+.csim-minimap[hidden] { display: none; }
+.csim-minimap svg { display: block; width: 100%; height: 100%; }
+.csim-mm-sector { fill: color-mix(in srgb, var(--_panel) 60%, transparent); stroke: var(--_rule); stroke-width: 18; }
+.csim-mm-view { fill: color-mix(in srgb, var(--_wire) 18%, transparent); stroke: var(--_wire); stroke-width: 36; }
+
+.csim-inspector {
+	position: absolute;
+	left: 0.5rem;
+	right: 0.5rem;
+	bottom: 0.5rem;
+	z-index: 4;
+	padding: 0.5rem 0.65rem;
+	background: color-mix(in srgb, var(--_panel) 95%, var(--_paper));
+	border: 1px solid var(--_wire);
+	border-radius: 6px;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+	backdrop-filter: blur(6px);
+	font-size: 0.78rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+}
+.csim-inspector[hidden] { display: none; }
+.csim-insp-head { display: flex; align-items: center; gap: 0.4rem; }
+.csim-insp-title { font: 800 0.82rem var(--_mono); color: var(--_ink); }
+.csim-insp-badge {
+	font: 800 0.72rem var(--_mono);
+	padding: 0.1rem 0.35rem;
+	border-radius: 3px;
+	background: var(--_paper);
+	border: 1px solid var(--_rule);
+	color: var(--_mute);
+}
+.csim-insp-badge.on { background: var(--_wire); border-color: var(--_wire); color: var(--_paper); }
+.csim-insp-close {
+	margin-left: auto;
+	appearance: none;
+	border: 1px solid var(--_rule);
+	background: var(--_paper);
+	color: var(--_ink);
+	border-radius: 4px;
+	width: 1.65rem;
+	height: 1.65rem;
+	font: 700 1rem/1 var(--_font);
+	cursor: pointer;
+}
+.csim-insp-sub { font: 500 0.76rem var(--_mono); color: var(--_mute); }
+.csim-insp-links { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.csim-insp-chip {
+	appearance: none;
+	border: 1px solid var(--_rule);
+	background: var(--_paper);
+	color: var(--_ink);
+	font: 700 0.72rem var(--_mono);
+	padding: 0.18rem 0.42rem;
+	border-radius: 4px;
+	cursor: pointer;
+}
+.csim-insp-chip.on { border-color: var(--_wire); color: var(--_wire); }
+
+.csim-ops { display: flex; gap: 0.4rem; margin: 0.45rem 0 0.2rem; flex-wrap: wrap; }
+.csim .opbtn {
+	appearance: none;
+	min-width: 3.4rem;
+	border: 1px solid var(--_rule);
+	background: var(--_paper);
+	color: var(--_ink);
+	font: 800 0.85rem var(--_mono);
+	padding: 0.45rem 0.7rem;
+	border-radius: 4px;
+	cursor: pointer;
+}
+.csim .opbtn[aria-pressed="true"] { background: var(--_wire); color: var(--_paper); border-color: var(--_wire); }
+.csim .opbtn:focus-visible { outline: 2px solid var(--_wire); outline-offset: 2px; }
+.csim-readout { margin: 0.25rem 0 0; font: 600 0.88rem var(--_mono); color: var(--_ink); }
+.csim-caption { margin: 0.25rem 0 0; font-size: 0.88rem; color: var(--_mute); }
+
+@media (max-width: 760px) {
+	.csim-viewport {
+		aspect-ratio: auto;
+		height: min(64vh, 520px);
+		min-height: 320px;
+	}
+	.csim .modebtn { min-height: 2.55rem; font-size: 0.82rem; }
+	.csim .viewbtn,
+	.csim .csim-sector-select { height: 2.4rem; min-width: 2.4rem; }
+	.csim .bitpill { min-width: 2rem; height: 2rem; }
+	.csim .opbtn { padding: 0.5rem 0.75rem; }
+	.csim-minimap { width: 82px; }
+}

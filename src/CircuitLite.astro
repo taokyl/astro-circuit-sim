@@ -1,0 +1,89 @@
+---
+import type { CircuitLiteProps } from "./types";
+import { ALU_OPS, buildAluCircuit } from "./presets/alu";
+import "./styles/circuit.css";
+
+export type Props = CircuitLiteProps;
+
+const {
+	schematic,
+	operations,
+	initialInputs,
+	initialOp,
+	animate = true,
+	showToolbar = true,
+	ariaLabel = "Interactive logic circuit schematic",
+	caption,
+	class: className = "",
+} = Astro.props;
+
+const isAluPreset = !schematic;
+const resolvedSchematic = schematic ?? buildAluCircuit();
+const resolvedOps = operations ?? (isAluPreset ? ALU_OPS : []);
+
+const resolvedInputs: Record<string, number> = {};
+for (const inp of resolvedSchematic.inputs) {
+	if (!(inp.bus in resolvedInputs)) resolvedInputs[inp.bus] = 0;
+}
+if (isAluPreset) {
+	resolvedInputs.A = 5;
+	resolvedInputs.B = 3;
+	resolvedInputs.OP = 0;
+}
+if (initialInputs) {
+	Object.assign(resolvedInputs, initialInputs);
+}
+if (initialOp && resolvedOps.length > 0) {
+	const found = resolvedOps.find((o) => o.name === initialOp);
+	if (found) resolvedInputs.OP = found.code;
+}
+
+const payload = {
+	schematic: resolvedSchematic,
+	operations: resolvedOps,
+	initialInputs: resolvedInputs,
+	animate,
+	isAluPreset,
+};
+const aspectStyle = `--csim-aspect: ${resolvedSchematic.board.w} / ${resolvedSchematic.board.h}`;
+---
+
+<figure
+	class:list={["csim", "csim-lite", className]}
+	style={aspectStyle}
+	data-circuit-sim="lite"
+	data-variant="lite"
+	aria-label={ariaLabel}
+>
+	<script type="application/json" data-schematic-json set:html={JSON.stringify(payload)} />
+	{showToolbar && (
+		<div class="csim-toolbar" role="group" aria-label="Circuit view controls">
+			<div class="csim-zoom-group">
+				<button class="viewbtn" type="button" data-zoom-out aria-label="Zoom out" title="Zoom out">-</button>
+				<button class="viewbtn csim-zoom-readout" type="button" data-zoom-reset aria-label="Reset zoom and position" title="Reset view">100%</button>
+				<button class="viewbtn" type="button" data-zoom-in aria-label="Zoom in" title="Zoom in">+</button>
+			</div>
+			<label class="csim-anim-toggle"><input type="checkbox" data-animate checked={animate} /> animate</label>
+			<button class="viewbtn" type="button" data-random title="Randomize inputs">random</button>
+			<button class="viewbtn" type="button" data-reset title="Reset inputs">reset</button>
+		</div>
+	)}
+	<div class="csim-viewport" data-viewport>
+		<div class="csim-tip" data-tip hidden></div>
+	</div>
+	<figcaption>
+		{resolvedOps.length > 0 && (
+			<div class="csim-ops" role="group" aria-label="Circuit operations">
+				{resolvedOps.map((op) => (
+					<button class="opbtn" type="button" data-op-btn={op.name}>{op.name}</button>
+				))}
+			</div>
+		)}
+		<p class="csim-readout" data-readout aria-live="polite">loading schematic...</p>
+		{caption && <p class="csim-caption">{caption}</p>}
+	</figcaption>
+</figure>
+
+<script>
+	import "./client/lite";
+</script>

@@ -1,0 +1,171 @@
+---
+import type { CircuitProps } from "./types";
+import { ALU_OPS, buildAluCircuit } from "./presets/alu";
+import "./styles/circuit.css";
+
+export type Props = CircuitProps;
+
+const {
+	schematic,
+	operations,
+	initialInputs,
+	initialOp,
+	animate = true,
+	movableGates = true,
+	showMinimap = true,
+	showQuickBits = true,
+	initialMode = "pan",
+	ariaLabel = "Interactive logic circuit schematic",
+	caption,
+	class: className = "",
+} = Astro.props;
+
+const isAluPreset = !schematic;
+const resolvedSchematic = schematic ?? buildAluCircuit();
+const resolvedOps = operations ?? (isAluPreset ? ALU_OPS : []);
+
+const resolvedInputs: Record<string, number> = {};
+const busBits = new Map<string, number[]>();
+for (const inp of resolvedSchematic.inputs) {
+	if (!(inp.bus in resolvedInputs)) resolvedInputs[inp.bus] = 0;
+	const arr = busBits.get(inp.bus) ?? [];
+	if (!arr.includes(inp.i)) arr.push(inp.i);
+	busBits.set(inp.bus, arr);
+}
+if (isAluPreset) {
+	resolvedInputs.A = 5;
+	resolvedInputs.B = 3;
+	resolvedInputs.OP = 0;
+}
+if (initialInputs) {
+	Object.assign(resolvedInputs, initialInputs);
+}
+if (initialOp && resolvedOps.length > 0) {
+	const found = resolvedOps.find((o) => o.name === initialOp);
+	if (found) resolvedInputs.OP = found.code;
+}
+
+const quickBuses = [...busBits.entries()]
+	.filter(([bus]) => !(resolvedOps.length > 0 && bus === "OP"))
+	.map(([bus, indices]) => ({
+		bus,
+		indices: [...indices].sort((a, b) => b - a),
+		val: resolvedInputs[bus] ?? 0,
+	}));
+
+const startMode = !movableGates && initialMode === "move" ? "pan" : initialMode;
+
+const payload = {
+	schematic: resolvedSchematic,
+	operations: resolvedOps,
+	initialInputs: resolvedInputs,
+	animate,
+	isAluPreset,
+	movableGates,
+	initialMode: startMode,
+};
+const aspectStyle = `--csim-aspect: ${resolvedSchematic.board.w} / ${resolvedSchematic.board.h}`;
+---
+
+<figure
+	class:list={["csim", "csim-full", className]}
+	style={aspectStyle}
+	data-circuit-sim="full"
+	data-variant="full"
+	aria-label={ariaLabel}
+>
+	<script type="application/json" data-schematic-json set:html={JSON.stringify(payload)} />
+	<div class="csim-controls">
+		<div class="csim-modes" role="tablist" aria-label="Interaction mode">
+			<button class="modebtn" type="button" role="tab" aria-selected={startMode === "pan" ? "true" : "false"} data-mode="pan" title="Pan & zoom camera (1)">
+				<span class="mode-ico" aria-hidden="true">✋</span><span>Pan</span>
+			</button>
+			<button class="modebtn" type="button" role="tab" aria-selected={startMode === "inspect" ? "true" : "false"} data-mode="inspect" title="Tap or scrub to inspect wires & gates (2)">
+				<span class="mode-ico" aria-hidden="true">🔍</span><span>Inspect</span>
+			</button>
+			{movableGates && (
+				<button class="modebtn" type="button" role="tab" aria-selected={startMode === "move" ? "true" : "false"} data-mode="move" title="Drag gates to rearrange (3)">
+					<span class="mode-ico" aria-hidden="true">✥</span><span>Move</span>
+				</button>
+			)}
+		</div>
+
+		<div class="csim-toolbar" role="group" aria-label="Circuit view controls">
+			<div class="csim-zoom-group">
+				<button class="viewbtn" type="button" data-zoom-out aria-label="Zoom out" title="Zoom out (-)">-</button>
+				<button class="viewbtn csim-zoom-readout" type="button" data-zoom-reset aria-label="Reset zoom and position" title="Reset view (0)">100%</button>
+				<button class="viewbtn" type="button" data-zoom-in aria-label="Zoom in" title="Zoom in (+)">+</button>
+			</div>
+			{resolvedSchematic.sectors.length > 0 && (
+				<select class="csim-sector-select" data-sector-jump aria-label="Jump to circuit module" title="Jump to module">
+					<option value="all">All modules</option>
+				</select>
+			)}
+			{showMinimap && (
+				<button class="viewbtn" type="button" data-minimap-toggle aria-pressed="true" title="Toggle minimap">map</button>
+			)}
+			{movableGates && (
+				<button class="viewbtn" type="button" data-reset-layout hidden title="Reset moved gates back to schematic">reset gates</button>
+			)}
+		</div>
+
+		<div class="csim-toolbar" role="group" aria-label="Simulation controls">
+			<label class="csim-anim-toggle"><input type="checkbox" data-animate checked={animate} /> animate</label>
+			<button class="viewbtn" type="button" data-replay title="Replay signal propagation (R)">replay</button>
+			<label class="csim-anim-toggle"><input type="checkbox" data-active-only /> active only</label>
+			<button class="viewbtn" type="button" data-random title="Randomize inputs">random</button>
+			<button class="viewbtn" type="button" data-reset title="Reset inputs">reset</button>
+		</div>
+
+		{showQuickBits && quickBuses.length > 0 && (
+			<div class="csim-quick-bits" role="group" aria-label="Quick input bit toggles">
+				{quickBuses.map((group) => (
+					<div class="csim-bus-group">
+						<span class="csim-bus-lbl">{group.bus}</span>
+						<div class="csim-bit-pills">
+							{group.indices.map((i) => {
+								const bitVal = (group.val >> i) & 1;
+								return (
+									<button type="button" class:list={["bitpill", { on: bitVal === 1 }]} data-qbit={group.bus} data-qi={i} aria-pressed={bitVal === 1 ? "true" : "false"}>
+										{bitVal}
+									</button>
+								);
+							})}
+						</div>
+						<span class="csim-bus-dec" data-bus-val={group.bus}>={group.val}</span>
+					</div>
+				))}
+			</div>
+		)}
+	</div>
+
+	<div class="csim-viewport" data-viewport data-mode={startMode}>
+		<div class="csim-tip" data-tip hidden></div>
+		{showMinimap && <div class="csim-minimap" data-minimap aria-label="Circuit minimap"></div>}
+		<div class="csim-inspector" data-inspector hidden role="region" aria-label="Signal inspector">
+			<div class="csim-insp-head">
+				<strong class="csim-insp-title" data-insp-title></strong>
+				<span class="csim-insp-badge" data-insp-badge></span>
+				<button type="button" class="csim-insp-close" data-insp-close aria-label="Close inspector">x</button>
+			</div>
+			<div class="csim-insp-sub" data-insp-sub></div>
+			<div class="csim-insp-links" data-insp-links></div>
+		</div>
+	</div>
+
+	<figcaption>
+		{resolvedOps.length > 0 && (
+			<div class="csim-ops" role="group" aria-label="Circuit operations">
+				{resolvedOps.map((op) => (
+					<button class="opbtn" type="button" data-op-btn={op.name}>{op.name}</button>
+				))}
+			</div>
+		)}
+		<p class="csim-readout" data-readout aria-live="polite">loading schematic...</p>
+		{caption && <p class="csim-caption">{caption}</p>}
+	</figcaption>
+</figure>
+
+<script>
+	import "./client/full";
+</script>
